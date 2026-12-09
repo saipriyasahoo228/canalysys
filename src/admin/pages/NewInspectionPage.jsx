@@ -252,7 +252,7 @@ export function NewInspectionPage() {
   const [pdiReportData, setPdiReportData] = useState(null)
   const [pdiReportPdfUrl, setPdiReportPdfUrl] = useState(null)
   const [pdiReportLoading, setPdiReportLoading] = useState(false)
-  const [loadingReportRequestId, setLoadingReportRequestId] = useState(null)
+  const [pendingPDIReport, setPendingPDIReport] = useState(null)
 
   // State for Refund modal
   const [showRefundModal, setShowRefundModal] = useState(false)
@@ -354,14 +354,12 @@ export function NewInspectionPage() {
   }
 
   // Function to fetch and show PDI report
-  const fetchAndShowPDIReport = async (requestId) => {
+  const fetchAndShowPDIReport = async (requestId, { refresh = false } = {}) => {
     try {
-      setLoadingReportRequestId(requestId)
+      setPendingPDIReport({ requestId, refresh })
       setPdiReportLoading(true)
-      const [reportData, pdfBlob] = await Promise.all([
-        getPDIReportByRequestId(requestId),
-        downloadPDIReportPDF(requestId)
-      ])
+      const reportData = await getPDIReportByRequestId(requestId)
+      const pdfBlob = await downloadPDIReportPDF(requestId, { refresh })
       console.log('✅ PDI report fetched:', reportData)
       setPdiReportData(reportData)
       const pdfUrl = URL.createObjectURL(pdfBlob)
@@ -373,7 +371,7 @@ export function NewInspectionPage() {
       alert(error.response?.data?.detail || error.message || 'Failed to load PDI report. Please try again.')
     } finally {
       setPdiReportLoading(false)
-      setLoadingReportRequestId(null)
+      setPendingPDIReport(null)
     }
   }
 
@@ -2823,39 +2821,45 @@ export function NewInspectionPage() {
                     </button>
                   )
                 })()}
-                {/* Generate PDI Report button - enabled only when payment stage is fully_paid */}
+                {/* PDI report actions are enabled for fully paid bookings. */}
                 {(() => {
                   const pdiRequest = pdiRequests.find(p => p.request_id === actionsMenu.requestId)
                   const isFullyPaid = pdiRequest?.payment_stage === 'fully_paid'
-                  const isLoading = loadingReportRequestId === actionsMenu.requestId
-                  return (
-                    <button
-                      type="button"
-                      className={`w-full px-4 py-3 text-left text-sm flex items-center gap-2 ${
-                        isFullyPaid
-                          ? 'hover:bg-blue-50 text-blue-700 cursor-pointer'
-                          : 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                      }`}
-                      onClick={() => {
-                        if (isFullyPaid) {
-                          fetchAndShowPDIReport(actionsMenu.requestId)
-                        }
-                      }}
-                      disabled={!isFullyPaid || isLoading}
-                    >
-                      {isLoading ? (
-                        <>
-                          <svg className="animate-spin h-4 w-4 text-blue-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                          </svg>
-                          Preparing...
-                        </>
-                      ) : (
-                        'Generate PDI Report'
-                      )}
-                    </button>
-                  )
+                  const reportActions = [
+                    { label: 'View PDI Report', refresh: false },
+                    { label: 'Regenerate PDI Report', refresh: true },
+                  ]
+
+                  return reportActions.map(({ label, refresh }) => {
+                    const isLoading = pendingPDIReport?.requestId === actionsMenu.requestId
+                      && pendingPDIReport?.refresh === refresh
+
+                    return (
+                      <button
+                        key={label}
+                        type="button"
+                        className={`w-full px-4 py-3 text-left text-sm flex items-center gap-2 ${
+                          isFullyPaid
+                            ? 'hover:bg-blue-50 text-blue-700 cursor-pointer'
+                            : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                        }`}
+                        onClick={() => fetchAndShowPDIReport(actionsMenu.requestId, { refresh })}
+                        disabled={!isFullyPaid || pdiReportLoading}
+                      >
+                        {isLoading ? (
+                          <>
+                            <svg className="animate-spin h-4 w-4 text-blue-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Preparing...
+                          </>
+                        ) : (
+                          label
+                        )}
+                      </button>
+                    )
+                  })
                 })()}
                 {(() => {
                   const pdiRequest = pdiRequests.find(p => p.request_id === actionsMenu.requestId)

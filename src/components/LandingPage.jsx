@@ -1553,7 +1553,7 @@ const LandingPage = () => {
                 <div className="bf-icon">⚡</div>
                 <div>
                   <div className="bf-title">Quick Response</div>
-                  <div className="bf-desc">We typically respond to all inquiries within 24 hours. For urgent matters, call us directly at +91 7846874437.</div>
+                  <div className="bf-desc">We typically respond to all inquiries within 24 hours. For urgent matters, call us directly at +91 6370166632 (Alt No. - +91 7846874437).</div>
                 </div>
               </div>
             </div>
@@ -1650,7 +1650,8 @@ const LandingPage = () => {
             <div style={{fontSize:'12px', letterSpacing:'2px', color:'rgba(255,255,255,0.5)', textTransform:'uppercase'}}>Pre-Delivery Inspection Specialists</div>
             <p className="footer-tagline">Odisha's trusted network of certified vehicle inspectors — <br/> ensuring every car you buy has been thoroughly checked before it's yours.</p>
             <div className="footer-contact">
-              <div className="footer-contact-item"><span className="icon">📞</span>+91 7846874437</div>
+              <div className="footer-contact-item"><span className="icon">📞</span>+91 6370166632</div>
+              <div className="footer-contact-item"><span className="icon">📞</span>Alt No. - +91 7846874437</div>
               <div className="footer-contact-item"><span className="icon">✉️</span>carnalysysindia@gmail.com</div>
               <div className="footer-contact-item"><span className="icon">📍</span>Plot No. 5001, Kalinga Nagar<br/>Near TATA ARIANA APARTMENT,<br/>Bhubaneswar, Odisha - 751003</div>
             </div>
